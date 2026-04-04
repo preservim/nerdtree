@@ -286,6 +286,7 @@ function! s:TreeDirNode._glob(pattern, all)
 
         if nerdtree#runningWindows()
             let l:pathSpec = substitute(l:pathSpec, "\\[\\(.*\\]\\)", "[[]\\1", "g")
+            let l:pathSpec = substitute(l:pathSpec, "(", "[(]", "g")
         endif
 
         " On Windows, the drive letter may be removed by "fnamemodify()".
