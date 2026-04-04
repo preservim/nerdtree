@@ -779,6 +779,10 @@ function! s:Path._strForEdit()
 
     let l:result = fnameescape(l:result)
 
+    if nerdtree#runningWindows()
+        let l:result = substitute(l:result, '\\(', '\\\\(', 'g')
+    endif
+
     if empty(l:result)
         let l:result = '.'
     endif
