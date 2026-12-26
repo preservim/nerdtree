@@ -277,12 +277,19 @@ endfunction
 " relative paths.
 function! s:TreeDirNode._glob(pattern, all)
 
+    let l:literalTilde = 0
+
     " Construct a path specification such that globpath() will return
     " relative pathnames, if possible.
     if self.path.str() ==# getcwd()
         let l:pathSpec = ','
     else
         let l:pathSpec = escape(fnamemodify(self.path.str({'format': 'Glob'}), ':.'), ',')
+        " A relative path beginning with ~ is a literal name, not a home expansion.
+        if l:pathSpec[0] ==# '~'
+            let l:pathSpec = '.' . nerdtree#slash() . l:pathSpec
+            let l:literalTilde = 1
+        endif
 
         if nerdtree#runningWindows()
             let l:pathSpec = substitute(l:pathSpec, "\\[\\(.*\\]\\)", "[[]\\1", "g")
@@ -308,6 +315,12 @@ function! s:TreeDirNode._glob(pattern, all)
     else
         let l:globString = globpath(l:pathSpec, a:pattern)
         let l:globList = split(l:globString, "\n")
+    endif
+
+    " globpath includes the protective ./ in its results. Remove it so Path.New
+    " does not treat the dot as an actual path segment.
+    if l:literalTilde
+        call map(l:globList, 'strpart(v:val, 2)')
     endif
 
     " If a:all is false, filter '.' and '..' from the output.

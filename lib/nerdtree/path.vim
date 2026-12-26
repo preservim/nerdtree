@@ -770,6 +770,9 @@ function! s:Path._strForEdit()
 
     " Make the path relative to the current working directory, if possible.
     let l:result = fnamemodify(self.str(), ':.')
+    if l:result[0] ==# '~'
+        let l:result = '.' . nerdtree#slash() . l:result
+    endif
 
     " On Windows, the drive letter may be removed by "fnamemodify()".  Add it
     " back, if necessary.
